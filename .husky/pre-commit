@@ -1,0 +1,39 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+# Colors
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+NC='\033[0m' # No Color
+
+echo "${GREEN}🚀 Running pre-commit hooks...${NC}"
+
+# Run lint-staged
+echo "${YELLOW}📝 Checking code quality...${NC}"
+npm run lint-staged
+
+if [ $? -ne 0 ]; then
+  echo "${RED}❌ Lint-staged failed. Please fix the issues and try again.${NC}"
+  exit 1
+fi
+
+# Run tests
+echo "${YELLOW}🧪 Running tests...${NC}"
+npm run test:quick
+
+if [ $? -ne 0 ]; then
+  echo "${RED}❌ Tests failed. Please fix the failing tests and try again.${NC}"
+  exit 1
+fi
+
+# Check for sensitive data
+echo "${YELLOW}🔒 Checking for sensitive data...${NC}"
+npm run check:secrets
+
+if [ $? -ne 0 ]; then
+  echo "${RED}❌ Potential secrets detected. Please review and remove them.${NC}"
+  exit 1
+fi
+
+echo "${GREEN}✅ All pre-commit checks passed!${NC}"

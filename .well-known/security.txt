@@ -1,0 +1,40 @@
+Contact: security@sel-rockstar.example.com
+Expires: 2026-12-31T23:59:59.000Z
+Encryption: https://sel-rockstar.example.com/pgp-key.txt
+Preferred-Languages: en
+Canonical: https://sel-rockstar.example.com/.well-known/security.txt
+Policy: https://sel-rockstar.example.com/security-policy
+Hiring: https://sel-rockstar.example.com/careers
+
+# Security Policy
+
+We take security seriously. If you discover a security vulnerability, please report it to us responsibly.
+
+## Reporting a Vulnerability
+
+1. Email security@sel-rockstar.example.com with details
+2. Include steps to reproduce the vulnerability
+3. Provide any relevant technical details
+4. Allow us 90 days to address the issue before public disclosure
+
+## Scope
+
+In scope:
+- SEL Rockstar web application (*.sel-rockstar.example.com)
+- API endpoints
+- Authentication mechanisms
+- Data storage and handling
+
+Out of scope:
+- Third-party services
+- Social engineering attacks
+- Physical attacks
+
+## Safe Harbor
+
+We consider security research conducted under this policy to be:
+- Authorized
+- Legal
+- Eligible for our bug bounty program (if applicable)
+
+Thank you for helping keep SEL Rockstar and our users safe!

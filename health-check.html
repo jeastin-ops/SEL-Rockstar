@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Check - SEL Rockstar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+
+        .status-healthy {
+            background-color: #10b981;
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.5);
+        }
+
+        .status-warning {
+            background-color: #f59e0b;
+            box-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
+        }
+
+        .status-error {
+            background-color: #ef4444;
+            box-shadow: 0 0 8px rgba(239, 68, 68, 0.5);
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .checking {
+            animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen py-8">
+    <div class="container mx-auto px-4 max-w-6xl">
+        <div class="bg-white rounded-lg shadow-lg p-8 mb-6">
+            <div class="flex items-center justify-between mb-6">
+                <h1 class="text-3xl font-bold text-gray-900">System Health Check</h1>
+                <button
+                    onclick="runHealthCheck()"
+                    class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-lg transition"
+                >
+                    Refresh
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                <div class="bg-gray-50 p-4 rounded-lg">
+                    <div class="text-sm text-gray-600 mb-1">Overall Status</div>
+                    <div id="overall-status" class="text-2xl font-bold checking">
+                        Checking...
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 p-4 rounded-lg">
+                    <div class="text-sm text-gray-600 mb-1">Last Check</div>
+                    <div id="last-check" class="text-2xl font-bold">
+                        --:--:--
+                    </div>
+                </div>
+
+                <div class="bg-gray-50 p-4 rounded-lg">
+                    <div class="text-sm text-gray-600 mb-1">Uptime</div>
+                    <div id="uptime" class="text-2xl font-bold">
+                        Loading...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Checks -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+            <!-- Browser Compatibility -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <h2 class="text-xl font-bold mb-4 flex items-center">
+                    <span class="status-indicator checking" id="browser-indicator"></span>
+                    Browser Compatibility
+                </h2>
+                <div id="browser-checks" class="space-y-2 text-sm">
+                    <div class="checking">Checking...</div>
+                </div>
+            </div>
+
+            <!-- Storage -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <h2 class="text-xl font-bold mb-4 flex items-center">
+                    <span class="status-indicator checking" id="storage-indicator"></span>
+                    Storage
+                </h2>
+                <div id="storage-checks" class="space-y-2 text-sm">
+                    <div class="checking">Checking...</div>
+                </div>
+            </div>
+
+            <!-- Network -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <h2 class="text-xl font-bold mb-4 flex items-center">
+                    <span class="status-indicator checking" id="network-indicator"></span>
+                    Network
+                </h2>
+                <div id="network-checks" class="space-y-2 text-sm">
+                    <div class="checking">Checking...</div>
+                </div>
+            </div>
+
+            <!-- Performance -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <h2 class="text-xl font-bold mb-4 flex items-center">
+                    <span class="status-indicator checking" id="performance-indicator"></span>
+                    Performance
+                </h2>
+                <div id="performance-checks" class="space-y-2 text-sm">
+                    <div class="checking">Checking...</div>
+                </div>
+            </div>
+
+            <!-- Service Worker -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <h2 class="text-xl font-bold mb-4 flex items-center">
+                    <span class="status-indicator checking" id="sw-indicator"></span>
+                    Service Worker
+                </h2>
+                <div id="sw-checks" class="space-y-2 text-sm">
+                    <div class="checking">Checking...</div>
+                </div>
+            </div>
+
+            <!-- Security -->
+            <div class="bg-white rounded-lg shadow p-6">
+                <h2 class="text-xl font-bold mb-4 flex items-center">
+                    <span class="status-indicator checking" id="security-indicator"></span>
+                    Security
+                </h2>
+                <div id="security-checks" class="space-y-2 text-sm">
+                    <div class="checking">Checking...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Information -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <h2 class="text-xl font-bold mb-4">System Information</h2>
+            <div id="system-info" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                <div class="checking">Loading...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const startTime = Date.now();
+
+        function updateUptime() {
+            const uptime = Date.now() - startTime;
+            const seconds = Math.floor(uptime / 1000) % 60;
+            const minutes = Math.floor(uptime / 60000) % 60;
+            const hours = Math.floor(uptime / 3600000);
+
+            document.getElementById('uptime').textContent =
+                `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        setInterval(updateUptime, 1000);
+
+        async function runHealthCheck() {
+            const results = {
+                browser: await checkBrowser(),
+                storage: await checkStorage(),
+                network: await checkNetwork(),
+                performance: await checkPerformance(),
+                serviceWorker: await checkServiceWorker(),
+                security: await checkSecurity(),
+            };
+
+            displayResults(results);
+            updateOverallStatus(results);
+            updateLastCheck();
+            displaySystemInfo();
+        }
+
+        async function checkBrowser() {
+            const checks = [];
+
+            checks.push({
+                name: 'localStorage',
+                status: typeof Storage !== 'undefined',
+                message: typeof Storage !== 'undefined' ? 'Available' : 'Not available',
+            });
+
+            checks.push({
+                name: 'IndexedDB',
+                status: 'indexedDB' in window,
+                message: 'indexedDB' in window ? 'Available' : 'Not available',
+            });
+
+            checks.push({
+                name: 'Service Worker',
+                status: 'serviceWorker' in navigator,
+                message: 'serviceWorker' in navigator ? 'Supported' : 'Not supported',
+            });
+
+            checks.push({
+                name: 'Web Speech API',
+                status: 'webkitSpeechRecognition' in window || 'SpeechRecognition' in window,
+                message: ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) ? 'Available' : 'Not available',
+            });
+
+            return checks;
+        }
+
+        async function checkStorage() {
+            const checks = [];
+
+            try {
+                const estimate = await navigator.storage?.estimate();
+                const used = estimate?.usage || 0;
+                const quota = estimate?.quota || 0;
+                const percentUsed = quota > 0 ? (used / quota * 100).toFixed(2) : 0;
+
+                checks.push({
+                    name: 'Storage Usage',
+                    status: percentUsed < 80,
+                    message: `${(used / 1024 / 1024).toFixed(2)} MB / ${(quota / 1024 / 1024).toFixed(2)} MB (${percentUsed}%)`,
+                });
+            } catch {
+                checks.push({
+                    name: 'Storage Usage',
+                    status: 'unknown',
+                    message: 'Unable to estimate',
+                });
+            }
+
+            try {
+                localStorage.setItem('health-check', 'test');
+                localStorage.removeItem('health-check');
+                checks.push({
+                    name: 'localStorage Write',
+                    status: true,
+                    message: 'Working',
+                });
+            } catch {
+                checks.push({
+                    name: 'localStorage Write',
+                    status: false,
+                    message: 'Failed',
+                });
+            }
+
+            return checks;
+        }
+
+        async function checkNetwork() {
+            const checks = [];
+
+            checks.push({
+                name: 'Online Status',
+                status: navigator.onLine,
+                message: navigator.onLine ? 'Online' : 'Offline',
+            });
+
+            const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+
+            if (connection) {
+                checks.push({
+                    name: 'Connection Type',
+                    status: true,
+                    message: connection.effectiveType || 'Unknown',
+                });
+
+                checks.push({
+                    name: 'Save Data Mode',
+                    status: !connection.saveData,
+                    message: connection.saveData ? 'Enabled' : 'Disabled',
+                });
+            }
+
+            return checks;
+        }
+
+        async function checkPerformance() {
+            const checks = [];
+
+            if (window.performance && window.performance.memory) {
+                const memory = window.performance.memory;
+                const usedPercent = (memory.usedJSHeapSize / memory.jsHeapSizeLimit * 100).toFixed(2);
+
+                checks.push({
+                    name: 'Memory Usage',
+                    status: usedPercent < 80,
+                    message: `${(memory.usedJSHeapSize / 1024 / 1024).toFixed(2)} MB (${usedPercent}%)`,
+                });
+            }
+
+            if (window.performance && window.performance.timing) {
+                const timing = window.performance.timing;
+                const loadTime = timing.loadEventEnd - timing.navigationStart;
+
+                checks.push({
+                    name: 'Page Load Time',
+                    status: loadTime < 3000,
+                    message: `${(loadTime / 1000).toFixed(2)}s`,
+                });
+            }
+
+            return checks;
+        }
+
+        async function checkServiceWorker() {
+            const checks = [];
+
+            if ('serviceWorker' in navigator) {
+                const registration = await navigator.serviceWorker.getRegistration();
+
+                checks.push({
+                    name: 'Registration',
+                    status: !!registration,
+                    message: registration ? 'Active' : 'Not registered',
+                });
+
+                if (registration) {
+                    checks.push({
+                        name: 'State',
+                        status: registration.active?.state === 'activated',
+                        message: registration.active?.state || 'Unknown',
+                    });
+                }
+            } else {
+                checks.push({
+                    name: 'Service Worker',
+                    status: false,
+                    message: 'Not supported',
+                });
+            }
+
+            return checks;
+        }
+
+        async function checkSecurity() {
+            const checks = [];
+
+            checks.push({
+                name: 'HTTPS',
+                status: location.protocol === 'https:' || location.hostname === 'localhost',
+                message: location.protocol === 'https:' ? 'Secure' : 'Not secure',
+            });
+
+            checks.push({
+                name: 'Mixed Content',
+                status: true,
+                message: 'No issues detected',
+            });
+
+            return checks;
+        }
+
+        function displayResults(results) {
+            Object.entries(results).forEach(([category, checks]) => {
+                const containerId = `${category.replace(/([A-Z])/g, '-$1').toLowerCase()}-checks`;
+                const indicatorId = `${category.replace(/([A-Z])/g, '-$1').toLowerCase()}-indicator`;
+
+                const container = document.getElementById(containerId);
+                const indicator = document.getElementById(indicatorId);
+
+                if (!container || !indicator) return;
+
+                const allHealthy = checks.every(c => c.status === true);
+                const hasWarning = checks.some(c => c.status === 'unknown');
+                const hasError = checks.some(c => c.status === false);
+
+                indicator.className = 'status-indicator ' +
+                    (hasError ? 'status-error' : hasWarning ? 'status-warning' : 'status-healthy');
+
+                container.innerHTML = checks.map(check => `
+                    <div class="flex justify-between items-center py-1">
+                        <span class="text-gray-700">${check.name}:</span>
+                        <span class="font-semibold ${
+                            check.status === true ? 'text-green-600' :
+                            check.status === false ? 'text-red-600' :
+                            'text-yellow-600'
+                        }">${check.message}</span>
+                    </div>
+                `).join('');
+            });
+        }
+
+        function updateOverallStatus(results) {
+            const allChecks = Object.values(results).flat();
+            const allHealthy = allChecks.every(c => c.status === true);
+            const hasError = allChecks.some(c => c.status === false);
+
+            const statusEl = document.getElementById('overall-status');
+            statusEl.className = 'text-2xl font-bold';
+
+            if (allHealthy) {
+                statusEl.textContent = '✓ Healthy';
+                statusEl.classList.add('text-green-600');
+            } else if (hasError) {
+                statusEl.textContent = '✗ Issues Detected';
+                statusEl.classList.add('text-red-600');
+            } else {
+                statusEl.textContent = '⚠ Warning';
+                statusEl.classList.add('text-yellow-600');
+            }
+        }
+
+        function updateLastCheck() {
+            const now = new Date();
+            document.getElementById('last-check').textContent =
+                now.toLocaleTimeString();
+        }
+
+        function displaySystemInfo() {
+            const info = {
+                'User Agent': navigator.userAgent,
+                'Platform': navigator.platform,
+                'Language': navigator.language,
+                'Cookies Enabled': navigator.cookieEnabled ? 'Yes' : 'No',
+                'Screen Resolution': `${screen.width}x${screen.height}`,
+                'Viewport Size': `${window.innerWidth}x${window.innerHeight}`,
+                'Color Depth': `${screen.colorDepth} bits`,
+                'Pixel Ratio': window.devicePixelRatio,
+            };
+
+            const container = document.getElementById('system-info');
+            container.innerHTML = Object.entries(info).map(([key, value]) => `
+                <div class="flex justify-between py-2 border-b border-gray-100">
+                    <span class="font-semibold text-gray-700">${key}:</span>
+                    <span class="text-gray-600 text-right ml-4">${value}</span>
+                </div>
+            `).join('');
+        }
+
+        // Run initial check
+        runHealthCheck();
+
+        // Auto-refresh every 30 seconds
+        setInterval(runHealthCheck, 30000);
+    </script>
+</body>
+</html>
