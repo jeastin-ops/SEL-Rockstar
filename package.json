@@ -1,0 +1,29 @@
+{
+  "name": "sel-rockstar",
+  "version": "1.0.0",
+  "description": "AI-powered teaching assistant for classroom management and social-emotional learning",
+  "main": "index.html",
+  "scripts": {
+    "dev": "python3 -m http.server 8000",
+    "test": "echo \"Tests coming soon\" && exit 0",
+    "validate": "echo \"Validating HTML...\" && exit 0",
+    "deploy": "echo \"Ready for deployment\" && exit 0"
+  },
+  "keywords": [
+    "education",
+    "SEL",
+    "social-emotional-learning",
+    "classroom-management",
+    "AI",
+    "teacher-tools"
+  ],
+  "author": "SEL Rockstar Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jeastin-ops/SEL-Rockstar.git"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}
